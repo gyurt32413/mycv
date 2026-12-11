@@ -1,22 +1,33 @@
-import { it, expect } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { UsersService } from './users.service';
+import { User } from './user.entity';
+import { describe, beforeEach, it, expect } from '@jest/globals';
 
-it('can create an instance of auth service', async () => {
-  const fakeUsersService: Partial<UsersService> = {
-    find: () => Promise.resolve([]),
-    create: (email: string, password: string) =>
-      Promise.resolve({ id: 1, email, password } as any),
-  };
+describe('AuthService', () => {
+  let authService: AuthService;
 
-  const moduleRef = await Test.createTestingModule({
-    providers: [
-      AuthService,
-      { provide: UsersService, useValue: fakeUsersService },
-    ],
-  }).compile();
+  beforeEach(async () => {
+    // 建立a fake UsersService
+    // 使用 Partial<UsersService> ，只提供需要的屬性即可，而不必實作 UsersService 的全部方法（型別上表示部分滿足即可
+    const fakeUsersService: Partial<UsersService> = {
+      find: () => Promise.resolve([]),
+      create: (email: string, password: string) =>
+        Promise.resolve({ id: 1, email, password } as User),
+    };
 
-  const authService = moduleRef.get<AuthService>(AuthService);
-  expect(authService).toBeDefined();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        // provide 表示當 Nest 需要注入 UsersService 時，改用 useValue 指定的 fakeUsersService
+        { provide: UsersService, useValue: fakeUsersService },
+      ],
+    }).compile();
+
+    authService = moduleRef.get<AuthService>(AuthService);
+  });
+
+  it('can create an instance of auth service', async () => {
+    expect(authService).toBeDefined();
+  });
 });

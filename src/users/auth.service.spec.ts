@@ -30,4 +30,13 @@ describe('AuthService', () => {
   it('can create an instance of auth service', async () => {
     expect(authService).toBeDefined();
   });
+
+  it('creates a new user with a hashed password', async () => {
+    const user = await authService.signUp('test@example.com', 'password');
+    expect(user.password).not.toEqual('password');
+
+    const [hash, salt] = user.password.split('.');    
+    expect(hash).toBeDefined();
+    expect(salt).toBeDefined();
+  });
 });

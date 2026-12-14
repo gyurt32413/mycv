@@ -9,12 +9,26 @@ describe('AuthService', () => {
   let fakeUsersService: Partial<UsersService>;
 
   beforeEach(async () => {
+    const fakeUsers: User[] = [];
+
     // 建立a fake UsersService
     // 使用 Partial<UsersService> ，只提供需要的屬性即可，而不必實作 UsersService 的全部方法（型別上表示部分滿足即可
     fakeUsersService = {
-      find: () => Promise.resolve([]),
-      create: (email: string, password: string) =>
-        Promise.resolve({ id: 1, email, password } as User),
+      find: (email) => {
+        return Promise.resolve(
+          fakeUsers.filter((user) => user.email === email),
+        ) as Promise<User[]>;
+      },
+      create: (email: string, password: string) => {
+        const user = {
+          id: Math.floor(Math.random() * 1000),
+          email,
+          password,
+        } as User;
+        fakeUsers.push(user);
+
+        return Promise.resolve(user);
+      },
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -61,5 +75,15 @@ describe('AuthService', () => {
     await expect(
       authService.signIn('test@example.com', 'password'),
     ).rejects.toThrow();
+  });
+
+  it('returns a user if correct password is provided', async () => {
+    const user = await authService.signUp('test@example.com', 'password');
+    const signedInUser = await authService.signIn(
+      'test@example.com',
+      'password',
+    );
+
+    expect(signedInUser).toEqual(user);
   });
 });

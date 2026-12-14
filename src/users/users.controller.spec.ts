@@ -1,12 +1,48 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
+import { AuthService } from './auth.service';
+import { UsersService } from './users.service';
+import { User } from './user.entity';
+import { describe, beforeEach, it, expect } from '@jest/globals';
 
 describe('UsersController', () => {
   let controller: UsersController;
+  let fakeAuthService: AuthService;
+  let fakeUsersService: Partial<UsersService>;
 
   beforeEach(async () => {
+    fakeAuthService = {} as AuthService;
+    fakeUsersService = {
+      find: (email: string) => {
+        return Promise.resolve([
+          {
+            id: 1,
+            email,
+            password: 'hashed_password',
+          },
+        ] as User[]);
+      },
+      findOne: (id: number) => {
+        return Promise.resolve({
+          id,
+          email: 'user@example.com',
+          password: 'hashed_password',
+        } as User);
+      },
+    };
+
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [UsersController],
+      providers: [
+        UsersController,
+        {
+          provide: AuthService,
+          useValue: fakeAuthService,
+        },
+        {
+          provide: UsersService,
+          useValue: fakeUsersService,
+        },
+      ],
     }).compile();
 
     controller = module.get<UsersController>(UsersController);
@@ -15,4 +51,17 @@ describe('UsersController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
+  it('findAllUsers should return user list', async () => {
+    const users = await controller.findAllUsers('user@example.com');
+    expect(users.length).toEqual(1);
+    expect(users[0].email).toEqual('user@example.com');
+  });
+
+  it('findOneUser should return user', async () => {
+    const user = await controller.findUser('1');
+    expect(user.id).toEqual(1);
+    expect(user.email).toEqual('user@example.com');
+  });
+
 });

@@ -57,18 +57,10 @@ describe('AuthService', () => {
   });
 
   it('throws an error if user signs up with email that is in use', async () => {
-    fakeUsersService.find = () =>
-      Promise.resolve([
-        {
-          id: 1,
-          email: 'a',
-          password: 'hashedPassword',
-        } as User,
-      ]);
-
-    await expect(
-      authService.signUp('test@example.com', 'password'),
-    ).rejects.toThrow();
+    (await authService.signUp('test@example.com', 'password123'),
+      await expect(
+        authService.signUp('test@example.com', 'password'),
+      ).rejects.toThrow());
   });
 
   it('throws if signin is called with an unused email', async () => {

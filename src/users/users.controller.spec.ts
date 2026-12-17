@@ -11,7 +11,11 @@ describe('UsersController', () => {
   let fakeUsersService: Partial<UsersService>;
 
   beforeEach(async () => {
-    fakeAuthService = {} as AuthService;
+    fakeAuthService = {
+      signIn: (email: string, password: string) => {
+        return Promise.resolve({ id: 1, email, password }) as Promise<User>;
+      },
+    } as AuthService;
     fakeUsersService = {
       find: (email: string) => {
         return Promise.resolve([
@@ -64,4 +68,14 @@ describe('UsersController', () => {
     expect(user.email).toEqual('user@example.com');
   });
 
+  it('signin updates session object and returns user', async () => {
+    let session = { userId: 123 }; // 假設 session 是一個空對象
+
+    const user = await controller.signIn(
+      { email: 'user@example.com', password: 'password' },
+      session,
+    );
+    expect(user.id).toEqual(1);
+    expect(session.userId).toEqual(1);
+  });
 });

@@ -6,6 +6,7 @@ import {
   NestModule,
 } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
@@ -16,14 +17,30 @@ import cookieSession from 'cookie-session';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'sqlite',
-      database: 'db.sqlite',
-      entities: [User, Report],
-
-      // 只在開發環境使用，用途是自動同步資料庫結構，生產環境應該設置為 false以避免意外修改資料庫結構
-      synchronize: true,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV}`,
     }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return {
+          type: 'sqlite',
+          database: config.get<string>('DB_NAME'),
+          entities: [User, Report],
+          // 只在開發環境使用，用途是自動同步資料庫結構，生產環境應該設置為 false以避免意外修改資料庫結構
+          synchronize: true,
+        };
+      },
+    }),
+    // TypeOrmModule.forRoot({
+    //   type: 'sqlite',
+    //   // 區分測試和開發的使用的 db，但我們不用這種方式，改成使用 Nest 推薦的官方作法
+    //   // database: process.env.NODE_ENV  === 'test' ? 'test.sqlite' : 'db.sqlite',
+    //   database: 'db.sqlite',
+    //   entities: [User, Report],
+    //   synchronize: true,
+    // }),
     UsersModule,
     ReportsModule,
   ],

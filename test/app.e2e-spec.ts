@@ -1,3 +1,4 @@
+import { describe, beforeEach, afterEach, it } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -14,6 +15,11 @@ describe('AppController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+  });
+
+  // Windows 作業系統的限制，只要還有 handle 開著這個檔案就刪不掉
+  afterEach(async () => {
+    await app.close();
   });
 
   it('/ (GET)', () => {

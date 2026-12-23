@@ -5,7 +5,10 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  OneToMany,
 } from 'typeorm';
+
+import { Report } from 'src/reports/report.entity';
 
 // 慣例命名 User 不用 UserEntity
 @Entity()
@@ -19,6 +22,9 @@ export class User {
 
   @Column()
   password!: string;
+
+  @OneToMany(() => Report, (report) => report.user)
+  reports!: Report[];
 
   // AfterInsert 是 TypeORM 提供的生命週期事件裝飾器(hook)，會在實體被插入資料庫後觸發
   @AfterInsert()

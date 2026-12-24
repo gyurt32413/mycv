@@ -1,4 +1,4 @@
-### create a new user
+### create a new report
 POST http://localhost:3000/reports
 Content-Type: application/json
 
@@ -10,5 +10,13 @@ Content-Type: application/json
   "lng": 0,
   "lat": 0,
   "price": 20000
+}
+
+### approve an existing report
+PATCH http://localhost:3000/reports/8
+Content-Type: application/json
+
+{
+  "approved": true
 }
 

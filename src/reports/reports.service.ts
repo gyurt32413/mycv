@@ -15,4 +15,15 @@ export class ReportsService {
 
     return this.repo.save(report);
   }
+
+  async approveReport(id: number, approved: boolean) {
+    const report = await this.repo.findOne({ where: { id } });
+
+    if (!report) {
+      throw new Error('Report not found');
+    }
+
+    report.approved = approved;
+    return this.repo.save(report);
+  }
 }

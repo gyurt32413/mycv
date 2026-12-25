@@ -9,6 +9,7 @@ import {
 import { CreateReportDto } from './dtos/create-report.dto';
 import { ReportsService } from './reports.service';
 import { AuthGuard } from '../guard/auth.guard';
+import { AdminGuard } from '../guard/admin.guard';
 import { CurrentUser } from 'src/users/decorators/current-user.decorator';
 import { Serialize } from 'src/users/interceptor/serialize.interceptor';
 import { ReportDto } from './dtos/report.dto';
@@ -26,6 +27,7 @@ export class ReportsController {
     return this.reportsService.create(body, user);
   }
 
+  @UseGuards(AdminGuard)
   @Patch('/:id')
   approveReport(@Param('id') id: string, @Body() body: ApproveReportDto) {
     const { approved } = body;

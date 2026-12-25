@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Post,
+  Get,
+  Query,
   UseGuards,
   Patch,
   Param,
@@ -14,6 +16,7 @@ import { CurrentUser } from 'src/users/decorators/current-user.decorator';
 import { Serialize } from 'src/users/interceptor/serialize.interceptor';
 import { ReportDto } from './dtos/report.dto';
 import { ApproveReportDto } from './dtos/approve-report.dto';
+import { GetEstimateDto } from './dtos/get-estimate.dto';
 
 @Controller('reports')
 export class ReportsController {
@@ -25,6 +28,11 @@ export class ReportsController {
   @Serialize(ReportDto)
   createReport(@Body() body: CreateReportDto, @CurrentUser() user) {
     return this.reportsService.create(body, user);
+  }
+
+  @Get()
+  getEstimate(@Query() query: GetEstimateDto) {
+    return query;
   }
 
   @UseGuards(AdminGuard)

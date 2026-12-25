@@ -20,3 +20,10 @@ Content-Type: application/json
   "approved": true
 }
 
+### get estimate for a report
+GET http://localhost:3000/reports?year=2020&model=Corolla&make=Toyota&mileage=100000&lng=0&lat=0
+
+
+Content-Type: application/json
+
+
